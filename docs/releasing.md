@@ -20,6 +20,7 @@ Build with the default dependency versions from the POM:
 mvn -B -Prelease clean verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom \
   -DincludeTestScope=true -DincludeProvidedScope=true \
   -Dcyclonedx.skipNotDeployed=false -DoutputFormat=json
+python3 scripts/verify-consumer.py
 python3 scripts/check-vulnerabilities.py target/bom.json
 ```
 

@@ -21,6 +21,29 @@ and real HTTP tests of both packaged WARs on Tomcat 11. CI runs Java 17, 21 and 
 The default runtime is Clojure 1.12.8 and nREPL 1.8.0; the vulnerable Clojure 1.6
 compatibility leg has been removed.
 
+After that build, run the external consumer and client checks:
+
+```sh
+python3 scripts/verify-consumer.py
+```
+
+This installs the built JAR and its original POM into an empty Maven repository
+under `target/consumer-verification`, compiles a standalone Java consumer, and
+launches it in a separate JVM. It checks that Spring and JUnit do not leak into
+the consumer, then verifies listener shutdown when the process terminates.
+It also starts both console launch scripts from outside their directories.
+
+The script downloads checksum-verified Leiningen 2.13.1 into the test directory.
+Its bundled nREPL 1.3.0 client checks output, evaluation errors and recovery,
+independent session bindings, reconnecting and closing sessions against the
+upgraded server. It also invokes the same CLI entry point as `lein repl :connect`
+and checks the greeting and access to live objects. User Leiningen profiles are
+disabled. No additional client tool is installed globally.
+
+CI runs these checks on all three Java versions and retains their `.log` files.
+Use `--mvn /path/to/mvn` if Maven is not on PATH; `--lein-jar /path/to/leiningen-2.13.1-standalone.jar`
+reuses a download with the same checksum verification.
+
 To run only the core:
 
 ```sh

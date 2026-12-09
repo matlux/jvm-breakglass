@@ -1,5 +1,7 @@
 (ns net.matlux.server.nrepl
-  (:require [nrepl.server :as nrepl]))
+  (:require [nrepl.server :as nrepl]
+            ;; Leiningen's REPL greeting evaluates nrepl.core/version in the host.
+            [nrepl.core]))
 
 (def server nil)
 

@@ -27,6 +27,8 @@ jobs:
           org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
           -DincludeTestScope=true -DincludeProvidedScope=true
           -Dcyclonedx.skipNotDeployed=false -DoutputFormat=json
+      - name: Isolated consumer, Leiningen client and launcher regressions
+        run: python3 scripts/verify-consumer.py
       - name: Validate security scanner
         if: matrix.java == '17'
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -42,3 +44,4 @@ jobs:
             **/target/failsafe-reports/
             target/bom.json
             target/security-report.json
+            target/consumer-verification/*.log

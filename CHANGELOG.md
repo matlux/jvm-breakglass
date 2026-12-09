@@ -11,6 +11,9 @@
   application shutdown. Escape HTML model values in the JSP example.
 - Test console examples, Spring MVC dispatch, packaged WAR HTTP responses and
   cooperative nREPL interruption. Run CI on Java 17, 21 and 25.
+- Verify isolated Maven consumers, console launch scripts and Leiningen client
+  error recovery/session behaviour. Load the client namespace needed by the
+  Leiningen greeting. Check complete JSON responses and filtered HTML reports.
 - Scan resolved dependencies, including examples and test/provided scopes,
   against OSV on builds and a weekly schedule; fail on findings or scan errors.
 
