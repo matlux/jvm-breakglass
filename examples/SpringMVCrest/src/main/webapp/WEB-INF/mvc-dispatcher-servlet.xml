@@ -2,13 +2,14 @@
 	xmlns:context="http://www.springframework.org/schema/context"
 	xmlns:mvc="http://www.springframework.org/schema/mvc" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="
-        http://www.springframework.org/schema/beans     
-        http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
-        http://www.springframework.org/schema/context 
-        http://www.springframework.org/schema/context/spring-context-3.0.xsd
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
         http://www.springframework.org/schema/mvc
-        http://www.springframework.org/schema/mvc/spring-mvc-3.0.xsd">
+        http://www.springframework.org/schema/mvc/spring-mvc.xsd">
 
+	<context:property-placeholder/>
 	<context:component-scan base-package="com.mkyong.common.controller" />
 
 	<mvc:annotation-driven />
@@ -57,15 +58,19 @@
               <property name="employees">
                   <list>
                       <ref bean="employee1" />
-                      <ref bean="employee2" />                
-                      <ref bean="employee3" />                
+                      <ref bean="employee2" />
+                      <ref bean="employee3" />
                   </list>
               </property>
        </bean>
 
        <bean id="repl"
-              class="net.matlux.NreplServerSpring">
-              <constructor-arg index="0" value="1112" />
+              class="net.matlux.NreplServerSpring" destroy-method="stop">
+              <constructor-arg index="0" value="${repl.port:1112}" />
+              <constructor-arg index="1" value="true" />
+              <constructor-arg index="2" value="false" />
+              <constructor-arg index="3" value="true" />
+              <constructor-arg index="4" value="true" />
        </bean>
 
 </beans>

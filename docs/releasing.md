@@ -1,12 +1,14 @@
 # Releasing to Clojars
 
 This procedure is for maintainers of `net.matlux/jvm-breakglass`. Run commands
-from the repository root with Maven 3.9+ and a supported JDK. Publication is
+from the repository root with Maven 3.9+ and JDK 17 or later. Publication is
 manual; the GitHub Actions build does not deploy artifacts.
 
 ## Prepare the release
 
-1. Set the stable version in `bootloader/pom.xml` and its SCM tag to
+1. Set the stable version in `bootloader/pom.xml`, the root and example
+   aggregator POMs, and the parent version in all four example POMs. Their
+   library dependency uses that same version. Set the core SCM tag to
    `R_<version>`, following the repository's tag convention.
 2. Update the installation examples in `README.md` and add release notes to
    `CHANGELOG.md`. Mark the version unreleased until publication succeeds.
@@ -15,11 +17,15 @@ manual; the GitHub Actions build does not deploy artifacts.
 Build with the default dependency versions from the POM:
 
 ```sh
-mvn -B -f bootloader/pom.xml -Prelease clean verify
+mvn -B -Prelease clean verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom \
+  -DincludeTestScope=true -DincludeProvidedScope=true \
+  -Dcyclonedx.skipNotDeployed=false -DoutputFormat=json
+python3 scripts/verify-consumer.py
+python3 scripts/check-vulnerabilities.py target/bom.json
 ```
 
-Do not use the CI Clojure-version override for publication. The release must
-match the dependencies declared in its POM. Check the library, source and
+Do not override dependency versions for publication. The release must match
+the dependencies declared in its POM. Check the library, source and
 Javadoc JARs under `bootloader/target/`; the main JAR must contain the Clojure
 namespaces and no test fixtures. Test the packaged library in a separate
 consumer as well as running the module tests.

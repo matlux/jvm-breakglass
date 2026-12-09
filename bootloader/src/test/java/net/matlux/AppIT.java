@@ -88,7 +88,7 @@ public class AppIT {
     public void clonedClientSessionCanEvaluateAndClose() {
         server = new NreplServer(0, true, false, true, false);
         Object result = RT.var("clojure.core", "load-string").invoke(
-                "(require '[clojure.tools.nrepl :as repl]) " +
+                "(require '[nrepl.core :as repl]) " +
                 "(with-open [conn (repl/connect :host \"127.0.0.1\" :port " + server.getPort() + ")] " +
                 "  (let [client (repl/client conn 5000) " +
                 "        session (:new-session (first (repl/message client {:op \"clone\"})))] " +
@@ -114,6 +114,37 @@ public class AppIT {
         server.setPort(0);
         assertTrue(server.start());
         assertEval("(42)", "(+ 40 2)");
+    }
+
+    @Test(timeout = 30000)
+    public void cooperativeInterruptLeavesSessionUsable() {
+        server = new NreplServer(0, true, false, true, false);
+        Object result = RT.var("clojure.core", "load-string").invoke("""
+            (require '[nrepl.core :as repl])
+            (with-open [conn (repl/connect :host "127.0.0.1" :port %d)]
+              (let [client (repl/client conn 5000)
+                    session (:new-session (first (repl/message client {:op "clone"})))
+                    ready (java.util.concurrent.CountDownLatch. 1)]
+                (.put net.matlux.NreplServer/instance "ready" ready)
+                (try
+                  (let [evaluation (future
+                                     (doall (repl/message client
+                                       {:op "eval" :session session :id "sleeping"
+                                        :code "(do (.countDown (.getObj net.matlux.NreplServer/instance \\\"ready\\\")) (Thread/sleep 30000))"})))]
+                    (try
+                      (when-not (.await ready 5 java.util.concurrent.TimeUnit/SECONDS)
+                        (throw (Exception. "Evaluation did not start")))
+                      (let [interrupted (doall (repl/message client
+                                          {:op "interrupt" :session session :interrupt-id "sleeping"}))
+                            completed (deref evaluation 10000 :timeout)]
+                        [(boolean (some (fn [response] (some #{"done"} (:status response))) interrupted))
+                         (not= :timeout completed)
+                         (doall (repl/response-values
+                           (repl/message client {:op "eval" :session session :code "(+ 40 2)"})))])
+                      (finally (future-cancel evaluation))))
+                  (finally (doall (repl/message client {:op "close" :session session}))))))
+            """.formatted(server.getPort()));
+        assertEquals(RT.readString("[true true (42)]"), result);
     }
 
     @Test(timeout = 30000)

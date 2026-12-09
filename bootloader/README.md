@@ -1,72 +1,100 @@
 # Core library: build and tests
 
-This module produces `net.matlux/jvm-breakglass`. For installation, embedding
-and REPL usage, see the [project README](../README.md).
+This module produces `net.matlux/jvm-breakglass`. See the [project README](../README.md)
+for installation and embedding.
 
 ## Requirements
 
-Use Maven 3.9+ and JDK 8 or later. `mvn --version` shows which Java installation
-Maven uses; set `JAVA_HOME` to select another JDK. The library targets Java 8
-bytecode regardless of the JDK used to build it.
+Maven 3.9+ and JDK 17+. The library emits Java 17 bytecode. The development
+version is 0.2.0-SNAPSHOT; it has not been deployed to Clojars.
 
-Run the commands below from the repository root. There is no root Maven reactor;
-the historical projects under `examples/` are independent builds.
+## Verification
 
-## Tests
+From the repository root, run the complete reactor:
 
 ```sh
-mvn -B -f bootloader/pom.xml clean verify
+mvn -B -Prelease clean verify
 ```
 
-Surefire runs three Java unit tests and a bridge that executes six Clojure tests
-(17 assertions). Failsafe runs eleven integration tests covering real nREPL
-connections, Spring beans, concurrent listener lifecycle and remote JMX.
-Maven reports 15 test methods; the bridge expands the total to 20 behavioral
-cases. Reports are written to `bootloader/target/surefire-reports/` and
-`bootloader/target/failsafe-reports/`.
+This runs the core tests, both console examples, Spring MVC dispatcher tests,
+and real HTTP tests of both packaged WARs on Tomcat 11. CI runs Java 17, 21 and 25.
+The default runtime is Clojure 1.12.8 and nREPL 1.8.0; the vulnerable Clojure 1.6
+compatibility leg has been removed.
 
-For unit tests only:
+After that build, run the external consumer and client checks:
 
 ```sh
-mvn -B -f bootloader/pom.xml test
+python3 scripts/verify-consumer.py
 ```
 
-To check compatibility with a different Clojure version:
+This installs the built JAR and its original POM into an empty Maven repository
+under `target/consumer-verification`, compiles a standalone Java consumer, and
+launches it in a separate JVM. It checks that Spring and JUnit do not leak into
+the consumer, then verifies listener shutdown when the process terminates.
+It also starts both console launch scripts from outside their directories.
 
-```sh
-mvn -B -f bootloader/pom.xml -Dclojure.version=1.12.6 clean verify
-```
+The script downloads checksum-verified Leiningen 2.13.1 into the test directory.
+Its bundled nREPL 1.3.0 client checks output, evaluation errors and recovery,
+independent session bindings, reconnecting and closing sessions against the
+upgraded server. It also invokes the same CLI entry point as `lein repl :connect`
+and checks the greeting and access to live objects. User Leiningen profiles are
+disabled. No additional client tool is installed globally.
 
-That override applies to this build; it does not edit the POM's default.
-[GitHub Actions](../.github/workflows/build.yml) checks Java 8, 17, 21 and 25 with
-Clojure 1.6.0 and 1.12.6. These tests cover the core module, not the historical
-example applications or all possible host configurations.
+CI runs these checks on all three Java versions and retains their `.log` files.
+Use `--mvn /path/to/mvn` if Maven is not on PATH; `--lein-jar /path/to/leiningen-2.13.1-standalone.jar`
+reuses a download with the same checksum verification.
 
-## Build output
+To run only the core:
 
 ```sh
 mvn -B -f bootloader/pom.xml -Prelease clean verify
 ```
 
-The `release` profile adds source and Javadoc JARs alongside the library JAR in
-`bootloader/target/`. Filenames contain the version declared in the POM.
-`verify` does not install or publish them. CI runs this profile to check that
-packaging works; it retains test reports but does not upload the JARs or publish
-them to Clojars.
+Surefire runs Java registry tests and the Clojure test bridge. Failsafe exercises
+socket evaluation, cloned sessions, cooperative interruption, Spring bean
+access, listener restart/concurrency and JMX lifecycle. Tests check loopback
+binding and the example suite verifies operation without Spring on the classpath.
 
-To install the library into the local Maven repository for use by another local
-project, including before a version is published:
+Reports are under each module's `target/surefire-reports/` and
+`target/failsafe-reports/`. For unit tests only, replace `verify` with `test`.
+
+## Dependency security checks
+
+Generate an inventory from the complete build, including runtime, provided and
+test dependencies, then query the public OSV vulnerability database:
+
+```sh
+mvn -B -Prelease clean verify org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom \
+  -DincludeTestScope=true -DincludeProvidedScope=true \
+  -Dcyclonedx.skipNotDeployed=false -DoutputFormat=json
+python3 -m unittest discover -s scripts -p 'test_*.py'
+python3 scripts/check-vulnerabilities.py target/bom.json
+```
+
+The scanner sends package coordinates and versions, not source code. Known
+findings fail the check; a missing inventory or failed API request also fails.
+`target/security-report.json` contains the results. This checks known advisories
+for resolved project dependencies; it is not an exploitability assessment or
+a scan of the JDK, Maven plugins, container image or hosting application.
+
+## Build output
+
+The `release` profile generates the library, source and Javadoc JARs in
+`bootloader/target/`. `verify` does not publish them. CI retains test reports and
+the dependency scan; it does not deploy to Clojars.
+
+To install only the library locally:
 
 ```sh
 mvn -B -f bootloader/pom.xml -Prelease clean install
 ```
 
-To generate browsable Javadocs without the release attachments:
+To generate browsable Javadocs:
 
 ```sh
 mvn -B -f bootloader/pom.xml javadoc:javadoc
 ```
 
-Open `bootloader/target/reports/apidocs/index.html` after generation.
-For publication, see [Releasing](../docs/releasing.md). Dependency migration
-work and its validation history are recorded in [UPGRADE.md](../UPGRADE.md).
+Open `bootloader/target/reports/apidocs/index.html`. For publication, see
+[Releasing](../docs/releasing.md). The root and example aggregator POMs are
+build-only; the core POM remains independently publishable.

@@ -1,10 +1,10 @@
 # Historical examples and REPL recipes
 
-These demonstrations use the independent projects under `examples/`, whose
-dependency versions and launch scripts predate 0.1.0. They are preserved for
-reference and have not been verified against the new release. Building them
-does not test the core library in this checkout. For current integration
-instructions, see the [project README](../README.md).
+This is the historical presentation walkthrough. The applications under
+`examples/` now build and test together with the library, but some commands and
+screenshots below describe the original environment. Follow the
+[current example instructions](../examples/README.md) for building, launching
+and runtime requirements. For embedding, see the [project README](../README.md).
 
 ## Spring application demonstration
 

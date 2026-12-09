@@ -1,7 +1,8 @@
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <html>
 <head>
 <link rel="stylesheet" type="text/css" href="css/mystyle.css" media="screen" />
-<META HTTP-EQUIV="refresh" CONTENT="5;URL=/SpringMVC/city">
+
 </head>
 <body>
 <div class="main">
@@ -14,12 +15,12 @@
         <p> Bruce
     </div>
     <div class="title">
-	<h1>Very Important Enterprise Application</h1>	
+	<h1>Very Important Enterprise Application</h1>
     </div>
-    <div class="left"></div>	
-	<h2>List of All Employees:</h2>	
-	<h2>${empsRes}</h2>	
-	
+    <div class="left"></div>
+	<h2>List of All Employees:</h2>
+	<h2><spring:escapeBody htmlEscape="true">${empsRes}</spring:escapeBody></h2>
+
 	<h3>Select a report:</h3><br>
 	<form action="/SpringMVC/city/NY" method="get">
   		<input type="submit" value="Search Employees living in NY" class="reportbutton">

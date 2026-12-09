@@ -2,30 +2,46 @@ name: Build
 on:
   push:
   pull_request:
+  schedule:
+    - cron: '23 7 * * 1'
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        java: ['8', '17', '21', '25']
-        clojure: ['1.6.0', '1.12.6']
+        java: ['17', '21', '25']
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - name: Unit and integration tests and release artifacts
-        run: mvn -B -f bootloader/pom.xml -Prelease -Dclojure.version=${{ matrix.clojure }} clean verify
-      - uses: actions/upload-artifact@v4
+      - name: Core, console and packaged web application tests
+        run: >-
+          mvn -B -Prelease clean verify
+          org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+          -DincludeTestScope=true -DincludeProvidedScope=true
+          -Dcyclonedx.skipNotDeployed=false -DoutputFormat=json
+      - name: Isolated consumer, Leiningen client and launcher regressions
+        run: python3 scripts/verify-consumer.py
+      - name: Validate security scanner
+        if: matrix.java == '17'
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Check known dependency vulnerabilities
+        if: matrix.java == '17'
+        run: python3 scripts/check-vulnerabilities.py target/bom.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: test-results-java-${{ matrix.java }}-clojure-${{ matrix.clojure }}
+          name: verification-java-${{ matrix.java }}
           path: |
-            bootloader/target/surefire-reports/
-            bootloader/target/failsafe-reports/
+            **/target/surefire-reports/
+            **/target/failsafe-reports/
+            target/bom.json
+            target/security-report.json
+            target/consumer-verification/*.log
