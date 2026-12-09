@@ -82,17 +82,16 @@
 
 
   ;how about using clojure as a remote shell and listing some files?
-  (fs/list-dir ".")
-  fs/*cwd*
-  (fs/hidden? ".")
-  (fs/hidden? "pom.xml")
-  (fs/hidden? ".classpath")
-  (fs/directory? ".classpath")
-  (fs/directory? ".")
-  (filter #(fs/directory? (str "../" %)) (fs/list-dir ".."))
+  (.listFiles (io/file "."))
+  (.getCanonicalPath (io/file "."))
+  (.isHidden (io/file "."))
+  (.isHidden (io/file "pom.xml"))
+  (.isHidden (io/file ".classpath"))
+  (.isDirectory (io/file ".classpath"))
+  (.isDirectory (io/file "."))
+  (filter #(.isDirectory %) (.listFiles (io/file "..")))
 
-  ;;demonstrate how we can search through ns to find a function of a lib like "fs"
-  (->> (ns-map *ns*) (filter #(re-find #"fs" (.toString (val %)))) (map key))
+  ;;demonstrate how we can search through ns to find an imported helper
   (->> (ns-map *ns*) (filter #(re-find #"javadoc" (.toString (val %)))) (map key))
 
 
