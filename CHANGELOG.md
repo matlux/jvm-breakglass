@@ -1,5 +1,27 @@
 # Release notes
 
+## 0.2.0 — Unreleased
+
+- Require Java 17+; upgrade to Clojure 1.12.8 and nREPL 1.8.0.
+- Replace provided Spring Web 3 with Spring Context 7.1.0. Remove me.raynes/fs
+  and its obsolete compression dependencies from the library.
+- Migrate all examples to the local reactor, Spring 7, Jakarta Servlet 6.1
+  and Jackson 3.3.0. Remove legacy AOT/IDE plugins and hard-coded classpaths.
+- Remove unauthenticated remote JMX flags from launchers; stop listeners on
+  application shutdown. Escape HTML model values in the JSP example.
+- Test console examples, Spring MVC dispatch, packaged WAR HTTP responses and
+  cooperative nREPL interruption. Run CI on Java 17, 21 and 25.
+- Scan resolved dependencies, including examples and test/provided scopes,
+  against OSV on builds and a weekly schedule; fail on findings or scan errors.
+
+This is a development version, not a published Clojars release. Java 8 consumers
+need to migrate their host JVM. Hosts using the Spring adapter must supply a
+compatible Spring 7 runtime; Spring is still not a transitive dependency.
+Filesystem helpers from me.raynes/fs are no longer implicitly available.
+
+Thanks to Eugen Stan for the earlier nREPL, Spring Context and optional
+filesystem dependency migration proposal in PR #24.
+
 ## 0.1.0 — 2026-09-26
 
 This release updates the build, fixes listener lifecycle problems and establishes

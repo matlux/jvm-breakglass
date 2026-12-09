@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:context="http://www.springframework.org/schema/context"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
 
+       <context:property-placeholder/>
        <bean id="address1"
               class="net.matlux.testobjects.Address">
               <constructor-arg index="0" value="1 Mayfair" />
@@ -48,14 +51,18 @@
               <property name="employees">
                   <list>
                       <ref bean="employee1" />
-                      <ref bean="employee2" />                
-                      <ref bean="employee3" />                
+                      <ref bean="employee2" />
+                      <ref bean="employee3" />
                   </list>
               </property>
        </bean>
        <!-- <import resource="classpath:spring/dependency.xml" /> -->
        <bean id="repl"
-              class="net.matlux.NreplServerSpring">
-              <constructor-arg index="0" value="1112" />
+              class="net.matlux.NreplServerSpring" destroy-method="stop">
+              <constructor-arg index="0" value="${repl.port:1112}" />
+              <constructor-arg index="1" value="true" />
+              <constructor-arg index="2" value="false" />
+              <constructor-arg index="3" value="true" />
+              <constructor-arg index="4" value="true" />
        </bean>
 </beans>

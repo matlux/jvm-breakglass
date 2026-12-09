@@ -1,5 +1,5 @@
 (ns net.matlux.server.nrepl
-  (:require [clojure.tools.nrepl.server :as nrepl]))
+  (:require [nrepl.server :as nrepl]))
 
 (def server nil)
 

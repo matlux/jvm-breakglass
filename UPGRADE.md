@@ -1,3 +1,31 @@
+# Dependency migration status
+
+## December 2026 security upgrade (0.2.0-SNAPSHOT)
+
+The current branch replaces the vulnerable runtime defaults with Clojure 1.12.8,
+nREPL 1.8.0 and provided Spring Context 7.1.0, removes the filesystem/compression
+dependency chain, and moves the Java baseline to 17. All four examples build
+against the current library; Spring MVC and Jackson have been upgraded too.
+See [release notes](CHANGELOG.md), [example instructions](examples/README.md) and
+[verification commands](bootloader/README.md).
+
+The September dependency/security backlog is addressed by this migration, with
+resolved dependency scanning added to CI. GitHub's default-branch Dependabot
+alerts will not reflect this PR until it is merged and the dependency graph is
+refreshed. Updating source does not alter the already published 0.1.0 artifact.
+
+Still separate work: explicit listener ownership, registry concurrency,
+bounded/cycle-safe object traversal, and testing arbitrary hosting applications.
+The Spring adapter remains in the library for API compatibility but depends
+only on provided Spring Context, not Spring Web. A separate adapter artifact
+can be considered independently.
+
+## Historical September 2026 audit
+
+The following records the versions and validation at that time. Its planned
+version numbers and completed test matrix are historical, not current build
+instructions.
+
 # Dependency audit and upgrade plan
 
 Assessed 2026-09-25 against local commit `e6d107d` (2015-03-11), the GitHub issue

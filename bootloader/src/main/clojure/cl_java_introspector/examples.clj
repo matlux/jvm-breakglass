@@ -12,19 +12,16 @@
    (require '[clojure.reflect :as reflect]
             '[clojure.pprint :as pprint]
             '[clojure.java.javadoc :as javadoc])
-   (require '[me.raynes.fs :as fs]))
+   (require '[clojure.java.io :as io]))
 
-  ;;intro
+  ;; Inspect filesystem contents without additional runtime dependencies.
   (System/getProperties)
-  (fs/list-dir ".")
-  fs/*cwd*
-    ;;demonstrate how we can search through ns to find a function of a lib like "fs"
-  (->> (ns-map *ns*) (filter #(re-find #"fs" (.toString (val %)))) (map key))
-
-
-  ;;demonstrate a shell like pipping with aiming for this:
-  (fs/find-files ".." #".*")
-  (->> (fs/find-files ".." #".*") (map fs/absolute-path) (filter #(and (re-find #"conf" %) (fs/directory? %))))
+  (.listFiles (io/file "."))
+  (.getCanonicalPath (io/file "."))
+  (->> (file-seq (io/file ".."))
+       (filter #(.isDirectory %))
+       (map #(.getAbsolutePath %))
+       (filter #(re-find #"conf" %)))
 
   ;do following twice:
   ;list beans

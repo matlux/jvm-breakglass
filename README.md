@@ -9,23 +9,29 @@ Embed an nREPL server in a Java application to inspect live objects and evaluate
 Clojure expressions inside its JVM. Register objects directly or access beans
 from a Spring application context, and control the listener through JMX.
 
-Version **0.1.0** is available on [Clojars](https://clojars.org/net.matlux/jvm-breakglass/versions/0.1.0)
-and requires Java 8 or later. See [release notes](CHANGELOG.md) for changes from
-0.0.8, including the move to loopback-only listening.
+This branch prepares **0.2.0-SNAPSHOT**, requiring Java 17 or later, Clojure
+1.12.8 and nREPL 1.8.0. Spring integration targets Spring Context 7.1.0,
+which the host application supplies. Spring Web is not a core dependency.
 
-The library still depends on Clojure 1.6.0 and tools.nrepl 0.2.6 by default.
-Spring integration is compiled against Spring 3; the host application supplies
-Spring. Broader dependency upgrades are tracked in the [upgrade plan](UPGRADE.md).
+The latest published version is still **0.1.0**. It has known vulnerable default
+dependencies; the security upgrades on this branch are not yet on Clojars.
+See the [release notes](CHANGELOG.md) and [security policy](SECURITY.md).
 
 ## Installation
 
-Add the library to your Maven dependencies:
+Until 0.2.0 is published, install the development library locally from this checkout:
+
+```sh
+mvn -B -f bootloader/pom.xml -Prelease clean install
+```
+
+Then add it to your Maven dependencies:
 
 ```xml
 <dependency>
   <groupId>net.matlux</groupId>
   <artifactId>jvm-breakglass</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -40,8 +46,8 @@ Add Clojars to your project's repositories:
 </repositories>
 ```
 
-For Leiningen, add `[net.matlux/jvm-breakglass "0.1.0"]` to `:dependencies`.
-For Clojure CLI, add `net.matlux/jvm-breakglass {:mvn/version "0.1.0"}` to `:deps`.
+For Leiningen, add `[net.matlux/jvm-breakglass "0.2.0-SNAPSHOT"]` to `:dependencies`.
+For Clojure CLI, add `net.matlux/jvm-breakglass {:mvn/version "0.2.0-SNAPSHOT"}` to `:deps`.
 
 ## With Spring
 
@@ -131,10 +137,17 @@ respectively. Starting another instance replaces the listener; stopping any
 instance stops it. Lifecycle calls are serialized, but the object registry is a
 `HashMap`: coordinate concurrent access in the hosting application.
 
-In 0.1.0, the listener binds to **127.0.0.1**. nREPL permits arbitrary code execution in
+The listener binds to **127.0.0.1**. nREPL permits arbitrary code execution in
 the host JVM and has no authentication here. For remote access, use an SSH tunnel:
 `ssh -L 1112:127.0.0.1:1112 user@host`, then connect to local port 1112.
-This is a deliberate change from the old all-interfaces binding.
+Localhost binding is not authentication: any process with access to that socket
+can run code with the application's privileges. Keep remote JMX authenticated
+and encrypted if your host enables it. The example launchers do not enable
+remote JMX.
+
+nREPL supports cooperative interruption. On recent JDKs, forcibly stopping code
+that ignores interruption needs additional nREPL agent configuration; this
+library does not enable self-attachment or load a native agent on your behalf.
 
 
 ## Connect and inspect objects
@@ -169,7 +182,8 @@ private fields. Use it on known, bounded object graphs.
 
 ## Examples and further reading
 
-- [Historical example applications and REPL recipes](docs/examples.md).
+- [Build and run the example applications](examples/README.md).
+- [Historical presentation walkthrough and REPL recipes](docs/examples.md).
 - [Java API sources](bootloader/src/main/java/net/matlux) and
   [Clojure introspection helpers](bootloader/src/main/clojure/cl_java_introspector/core.clj).
 - Project introductions: [EuroClojure 2014](https://vimeo.com/100425265) and
@@ -177,10 +191,10 @@ private fields. Use it on known, bounded object graphs.
 
 ## Building and contributing
 
-The core module requires JDK 8+ and Maven 3.9+. From the repository root:
+Use JDK 17+ and Maven 3.9+. Build and test the core and all four examples from the repository root:
 
 ```sh
-mvn -B -f bootloader/pom.xml clean verify
+mvn -B -Prelease clean verify
 ```
 
 See the [module README](bootloader/README.md) for test phases, compatibility
