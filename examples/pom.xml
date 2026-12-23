@@ -10,7 +10,7 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
     <maven.compiler.parameters>true</maven.compiler.parameters>
-    <spring.version>7.1.0</spring.version>
+    <spring.version>7.1.1</spring.version>
     <jackson.version>3.3.0</jackson.version>
     <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
